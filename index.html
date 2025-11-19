@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>حاسبة ضريبة الدخل - مصر 2025</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      direction: rtl;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+    p.subtitle {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      color: #555;
+      font-size: 0.9rem;
+    }
+    .field-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+      color: #333;
+    }
+    input[type="number"],
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+    }
+    button {
+      display: inline-block;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .results {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+    .result-block {
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      background: #f9fafb;
+    }
+    .result-block h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+    .result-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+    }
+    .label {
+      color: #555;
+    }
+    .value {
+      font-weight: 600;
+    }
+    .note {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 0.5rem;
+    }
+    .breakdown {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .breakdown-row span {
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>حاسبة ضريبة الدخل - مصر 2025</h1>
+    <p class="subtitle">
+      الشرائح طبقًا لقانون 7 لسنة 2024 (0%، 10%، 15%، 20%، 22.5%، 25%، 27.5%)
+      بعد إعفاء شخصي 20,000 جنيه سنويًا، مع استقطاع تأمينات اجتماعية (حصة العامل) وخصم صندوق الشهداء 0.05% شهريًا، مع إمكانية إضافة خصم تأمين صحي للأسرة.
+    </p>
+
+    <div class="field-group">
+      <label for="salaryType">نوع إدخال الراتب</label>
+      <select id="salaryType">
+        <option value="monthly">راتب شهري إجمالي</option>
+        <option value="annual">راتب سنوي إجمالي</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="salaryAmount">قيمة الراتب (جنيه)</label>
+      <input id="salaryAmount" type="number" min="0" step="0.01" placeholder="أدخل الراتب" />
+    </div>
+
+    <div class="field-group">
+      <label for="allowances">إجمالي البدلات الخاضعة للضريبة شهريًا (جنيه)</label>
+      <input id="allowances" type="number" min="0" step="0.01" placeholder="أدخل مجموع البدلات الخاضعة للضريبة" />
+    </div>
+
+    <div class="field-group">
+      <label for="profitShare">حصة الأرباح في هذا الشهر (جنيه - اختياري)</label>
+      <input id="profitShare" type="number" min="0" step="0.01" placeholder="أدخل حصة الأرباح إن وجدت" />
+    </div>
+
+    <div class="field-group">
+      <label for="extraHealth">خصم تأمين صحي إضافي للأسرة شهريًا (جنيه - اختياري)</label>
+      <input id="extraHealth" type="number" min="0" step="0.01" placeholder="أدخل قيمة خصم التأمين الصحي للأسرة إن وجد" />
+    </div>
+
+    <button onclick="calculateTax()">احسب الضريبة والخصومات</button>
+
+    <div class="results" id="results" style="display:none;">
+      <div class="result-block">
+        <h2>شهر عادي (بدون أرباح)</h2>
+        <div class="result-line">
+          <span class="label">الوعاء الشهري الخاضع للضريبة (راتب + بدلات):</span>
+          <span class="value" id="baseMonthlyTaxable"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الوعاء السنوي الخاضع للضريبة:</span>
+          <span class="value" id="baseAnnualTaxable"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الضريبة السنوية:</span>
+          <span class="value" id="baseAnnualTax"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">ضريبة الشهر (في الشهور العادية):</span>
+          <span class="value" id="baseMonthlyTax"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">استقطاع التأمينات الاجتماعية (حصة العامل):</span>
+          <span class="value" id="baseInsurance"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">مساهمة صندوق الشهداء (5 من عشرة آلاف):</span>
+          <span class="value" id="baseMartyrs"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">خصم تأمين صحي إضافي للأسرة:</span>
+          <span class="value" id="baseExtraHealth"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الصافي الشهري بعد كل الخصومات:</span>
+          <span class="value" id="baseNetMonthly"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">تفصيل الشرائح (سنويًا):</span>
+        </div>
+        <div id="baseBreakdown" class="breakdown"></div>
+      </div>
+
+      <div class="result-block">
+        <h2>شهر الأرباح</h2>
+        <div class="result-line">
+          <span class="label">الوعاء الشهري الخاضع للضريبة شامل الأرباح:</span>
+          <span class="value" id="profitMonthlyTaxable"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الوعاء السنوي الخاضع للضريبة شامل الأرباح:</span>
+          <span class="value" id="profitAnnualTaxable"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الضريبة السنوية بعد إضافة الأرباح:</span>
+          <span class="value" id="profitAnnualTax"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الضريبة الإضافية السنوية بسبب الأرباح:</span>
+          <span class="value" id="extraAnnualTax"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">إجمالي ضريبة شهر الأرباح:</span>
+          <span class="value" id="profitMonthlyTax"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">استقطاع التأمينات الاجتماعية (حصة العامل):</span>
+          <span class="value" id="profitInsurance"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">مساهمة صندوق الشهداء (5 من عشرة آلاف):</span>
+          <span class="value" id="profitMartyrs"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">خصم تأمين صحي إضافي للأسرة:</span>
+          <span class="value" id="profitExtraHealth"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">الصافي الشهري في شهر الأرباح بعد كل الخصومات:</span>
+          <span class="value" id="profitNetMonthly"></span>
+        </div>
+        <div class="result-line">
+          <span class="label">تفصيل الشرائح (سنويًا):</span>
+        </div>
+        <div id="profitBreakdown" class="breakdown"></div>
+      </div>
+
+      <p class="note">
+        يتم احتساب ضريبة الدخل سنويًا وفقًا لشرائح قانون 7 لسنة 2024 بعد إعفاء شخصي 20,000 جنيه، ثم تقسيمها على 12 شهرًا، مع إعادة الحساب سنويًا في شهر الأرباح على أساس (راتب + بدلات + أرباح) مضروبة في 12، بينما يتم احتساب التأمينات على أجر اشتراك بين 2,300 و14,500 جنيه، وصندوق الشهداء بنسبة 0.05% من إجمالي الاستحقاقات الشهرية قبل الاستقطاعات.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(value) {
+      return Number.isFinite(value)
+        ? value.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " EGP"
+        : "-";
+    }
+
+    function formatNumber(value) {
+      return value
+        .toFixed(0)
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    // دالة ترجع الضريبة السنوية + تفصيل الشرائح طبقًا لقانون 7 لسنة 2024
+    function annualTaxDetailed(grossAnnualIncome) {
+      const personalExemption = 20000;
+
+      let net = Math.max(0, grossAnnualIncome - personalExemption);
+
+      net = Math.round(net / 10) * 10;
+
+      if (net <= 0) {
+        return {
+          tax: 0,
+          breakdown: [],
+          netIncome: 0
+        };
+      }
+
+      let bands;
+
+      if (net <= 600000) {
+        bands = [
+          { upTo: 40000, rate: 0.00 },
+          { upTo: 55000, rate: 0.10 },
+          { upTo: 70000, rate: 0.15 },
+          { upTo: 200000, rate: 0.20 },
+          { upTo: 400000, rate: 0.225 },
+          { upTo: Infinity, rate: 0.25 }
+        ];
+      } else if (net <= 700000) {
+        bands = [
+          { upTo: 55000, rate: 0.10 },
+          { upTo: 70000, rate: 0.15 },
+          { upTo: 200000, rate: 0.20 },
+          { upTo: 400000, rate: 0.225 },
+          { upTo: Infinity, rate: 0.25 }
+        ];
+      } else if (net <= 800000) {
+        bands = [
+          { upTo: 70000, rate: 0.15 },
+          { upTo: 200000, rate: 0.20 },
+          { upTo: 400000, rate: 0.225 },
+          { upTo: Infinity, rate: 0.25 }
+        ];
+      } else if (net <= 900000) {
+        bands = [
+          { upTo: 200000, rate: 0.20 },
+          { upTo: 400000, rate: 0.225 },
+          { upTo: Infinity, rate: 0.25 }
+        ];
+      } else if (net <= 1200000) {
+        bands = [
+          { upTo: 400000, rate: 0.225 },
+          { upTo: Infinity, rate: 0.25 }
+        ];
+      } else {
+        bands = [
+          { upTo: 1200000, rate: 0.25 },
+          { upTo: Infinity, rate: 0.275 }
+        ];
+      }
+
+      let tax = 0;
+      let previousLimit = 0;
+      const breakdown = [];
+
+      for (const band of bands) {
+        const upper = band.upTo;
+        const rate = band.rate;
+
+        const taxableInBand = Math.max(0, Math.min(net, upper) - previousLimit);
+
+        if (taxableInBand <= 0) {
+          previousLimit = upper;
+          continue;
+        }
+
+        const bandTax = taxableInBand * rate;
+        tax += bandTax;
+
+        const label =
+          upper === Infinity
+            ? `أكثر من ${formatNumber(previousLimit)}`
+            : `من ${formatNumber(previousLimit + 1)} إلى ${formatNumber(upper)}`;
+
+        breakdown.push({
+          label: label,
+          amount: taxableInBand,
+          ratePercent: rate * 100,
+          tax: bandTax
+        });
+
+        if (net <= upper) {
+          break;
+        }
+
+        previousLimit = upper;
+      }
+
+      return {
+        tax: tax,
+        breakdown: breakdown,
+        netIncome: net
+      };
+    }
+
+    function annualTax(grossAnnualIncome) {
+      return annualTaxDetailed(grossAnnualIncome).tax;
+    }
+
+    function renderBreakdown(containerId, breakdown) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      if (!breakdown || breakdown.length === 0) {
+        container.textContent = "لا توجد ضريبة مستحقة على هذا الدخل بعد الإعفاء.";
+        return;
+      }
+
+      breakdown.forEach(row => {
+        const div = document.createElement("div");
+        div.className = "breakdown-row";
+
+        const left = document.createElement("span");
+        left.textContent = `${row.label} (${row.ratePercent.toFixed(1)}%)`;
+
+        const right = document.createElement("span");
+        right.textContent =
+          formatNumber(row.amount) + " خاضع ▸ " + formatMoney(row.tax);
+
+        div.appendChild(left);
+        div.appendChild(right);
+        container.appendChild(div);
+      });
+    }
+
+    function calculateTax() {
+      const salaryType = document.getElementById("salaryType").value;
+      const salaryAmount = parseFloat(document.getElementById("salaryAmount").value) || 0;
+      const allowances = parseFloat(document.getElementById("allowances").value) || 0;
+      const profitShare = parseFloat(document.getElementById("profitShare").value) || 0;
+      const extraHealth = parseFloat(document.getElementById("extraHealth").value) || 0;
+
+      if (salaryAmount <= 0) {
+        alert("من فضلك أدخل قيمة راتب أكبر من صفر.");
+        return;
+      }
+
+      let monthlySalary;
+      let annualSalary;
+
+      if (salaryType === "monthly") {
+        monthlySalary = salaryAmount;
+        annualSalary = monthlySalary * 12;
+      } else {
+        annualSalary = salaryAmount;
+        monthlySalary = annualSalary / 12;
+      }
+
+      // وعاء ضريبة الدخل
+      const monthlyTaxableBase = monthlySalary + allowances;
+      const annualTaxableBase = monthlyTaxableBase * 12;
+
+      const baseDetails = annualTaxDetailed(annualTaxableBase);
+      const baseAnnualTax = baseDetails.tax;
+      const baseMonthlyTax = baseAnnualTax / 12;
+
+      // تأمينات اجتماعية (حصة العامل) 11% من أجر اشتراك بين 2300 و14500
+      const minSub = 2300;
+      const maxSub = 14500;
+      const insuranceBase = Math.min(Math.max(monthlySalary, minSub), maxSub);
+      const insuranceContribution = insuranceBase * 0.11;
+
+      // صندوق الشهداء: 0.05% من إجمالي الاستحقاقات الشهرية قبل الاستقطاعات
+      const martyrsRate = 0.0005;
+      const baseMartyrs = (monthlySalary + allowances) * martyrsRate;
+
+      const baseNetMonthly =
+        monthlySalary + allowances
+        - baseMonthlyTax
+        - insuranceContribution
+        - baseMartyrs
+        - extraHealth;
+
+      // في شهر الأرباح
+      const profitMonthlyTaxableBase = monthlySalary + allowances + profitShare;
+      const profitAnnualTaxable = profitMonthlyTaxableBase * 12;
+
+      const profitDetails = annualTaxDetailed(profitAnnualTaxable);
+      const profitAnnualTax = profitDetails.tax;
+      const extraAnnualTax = profitAnnualTax - baseAnnualTax;
+
+      const profitMonthlyTax = baseMonthlyTax + (extraAnnualTax > 0 ? extraAnnualTax : 0);
+
+      const profitMartyrs = (monthlySalary + allowances + profitShare) * martyrsRate;
+
+      const profitNetMonthly =
+        monthlySalary + allowances + profitShare
+        - profitMonthlyTax
+        - insuranceContribution
+        - profitMartyrs
+        - extraHealth;
+
+      // تعبئة النتائج الأساسية
+      document.getElementById("baseMonthlyTaxable").textContent = formatMoney(monthlyTaxableBase);
+      document.getElementById("baseAnnualTaxable").textContent = formatMoney(annualTaxableBase);
+      document.getElementById("baseAnnualTax").textContent = formatMoney(baseAnnualTax);
+      document.getElementById("baseMonthlyTax").textContent = formatMoney(baseMonthlyTax);
+      document.getElementById("baseInsurance").textContent = formatMoney(insuranceContribution);
+      document.getElementById("baseMartyrs").textContent = formatMoney(baseMartyrs);
+      document.getElementById("baseExtraHealth").textContent = formatMoney(extraHealth);
+      document.getElementById("baseNetMonthly").textContent = formatMoney(baseNetMonthly);
+
+      document.getElementById("profitMonthlyTaxable").textContent = formatMoney(profitMonthlyTaxableBase);
+      document.getElementById("profitAnnualTaxable").textContent = formatMoney(profitAnnualTaxable);
+      document.getElementById("profitAnnualTax").textContent = formatMoney(profitAnnualTax);
+      document.getElementById("extraAnnualTax").textContent = formatMoney(extraAnnualTax);
+      document.getElementById("profitMonthlyTax").textContent = formatMoney(profitMonthlyTax);
+      document.getElementById("profitInsurance").textContent = formatMoney(insuranceContribution);
+      document.getElementById("profitMartyrs").textContent = formatMoney(profitMartyrs);
+      document.getElementById("profitExtraHealth").textContent = formatMoney(extraHealth);
+      document.getElementById("profitNetMonthly").textContent = formatMoney(profitNetMonthly);
+
+      renderBreakdown("baseBreakdown", baseDetails.breakdown);
+      renderBreakdown("profitBreakdown", profitDetails.breakdown);
+
+      document.getElementById("results").style.display = "block";
+    }
+  </script>
+</body>
+</html>
